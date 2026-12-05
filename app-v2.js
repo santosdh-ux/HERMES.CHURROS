@@ -109,12 +109,13 @@ function vSet(){return `<h1>Configurações</h1>
 <p class="mu" style="font-size:13px">Alterar preços não muda comandas já registradas.</p></div>`}
 
 function mHtml(){const m=S.modal;if(!m)return'';const o=S.orders.find(x=>x.id===m.id);if(!o)return'';
+if(m.type==='delete')return `<h1 style="font-size:20px">Excluir comanda #${esc(o.num)}?</h1><p class="mu">A comanda será apagada de vez, não aparece mais no histórico nem nos relatórios, e não dá para desfazer.</p><div class="acts"><button class="btn ghost" data-act="close">Voltar</button><button class="btn" data-act="dodelete" data-id="${esc(o.id)}">Excluir de vez</button></div>`;
 if(m.type==='cancel')return `<h1 style="font-size:20px">Cancelar comanda #${esc(o.num)}?</h1><p class="mu">O registro será mantido no histórico, mas não entrará nos relatórios.</p><div class="acts"><button class="btn ghost" data-act="close">Voltar</button><button class="btn" data-act="docancel" data-id="${esc(o.id)}">Cancelar comanda</button></div>`;
 const c=o.status==='cancelada';
 return `<h1 style="font-size:20px">Comanda #${esc(o.num)}${c?'<span class="tag c">Cancelada</span>':''}</h1><p class="mu" style="margin:0 0 8px">${esc(o.customer||'Sem nome')} · ${fdt(o.createdAt)}</p>
 ${o.items.map(i=>`<div class="line"><div>${esc(i.name)}<br><small>${esc(i.qty)} x ${brl(i.price)}</small></div><div>${brl(i.price*i.qty)}</div></div>`).join('')}
 <div class="total"><span>Total</span><b>${brl(o.total)}</b></div><p class="mu">Pagamento: ${PAY[o.pay]}</p>
-<div class="acts">${c?'':`<button class="btn" data-act="edit" data-id="${esc(o.id)}">Editar</button><button class="btn ghost" data-act="askcancel" data-id="${esc(o.id)}">Cancelar</button>`}<button class="btn ghost" data-act="close">Fechar</button></div>`}
+<div class="acts">${c?'':`<button class="btn" data-act="edit" data-id="${esc(o.id)}">Editar</button><button class="btn ghost" data-act="askcancel" data-id="${esc(o.id)}">Cancelar</button>`}<button class="btn ghost" data-act="askdelete" data-id="${esc(o.id)}">Excluir</button><button class="btn ghost" data-act="close">Fechar</button></div>`}
 
 /* ========== Renderização ========== */
 const VIEWS={home:vHome,new:vNew,list:vList,rep:vRep,set:vSet};
@@ -160,6 +161,8 @@ open:id=>{S.modal={type:'detail',id};render()},
 close:()=>{S.modal=null;render()},
 edit:id=>{const o=S.orders.find(x=>x.id===id);S.cart={items:o.items.map(i=>({...i})),customer:o.customer||'',pay:o.pay,editId:o.id,num:o.num,mn:'',mp:''};S.modal=null;S.view='new';render()},
 askcancel:id=>{S.modal={type:'cancel',id};render()},
+askdelete:id=>{S.modal={type:'delete',id};render()},
+dodelete:async id=>{try{const o=S.orders.find(x=>x.id===id);await DB.del('orders',id);S.orders=S.orders.filter(x=>x.id!==id);S.modal=null;render();toast(`Comanda #${o?esc(o.num):''} excluída.`)}catch(e){toast('Erro ao excluir.',1)}},
 docancel:async id=>{try{const o={...S.orders.find(x=>x.id===id),status:'cancelada',canceledAt:new Date().toISOString()};await DB.put('orders',o);upsert(o);S.modal=null;render();toast(`Comanda #${esc(o.num)} cancelada.`)}catch(e){toast('Erro ao cancelar.',1)}},
 rng:async id=>{const t=today();S.rep={from:id==='d'?t:id==='w'?weekStart():monthStart(),to:t};await ensureFrom(S.rep.from);render()},
 addp:async()=>{const n=$('#pn').value.trim(),p=toCents($('#pp').value);
