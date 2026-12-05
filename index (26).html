@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#C62828">
+<title>Churros de Hermes</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="login" hidden>
+  <div class="card">
+    <div class="brand"><i></i>Churros de Hermes</div>
+    <h1>Entrar</h1>
+    <form id="lf">
+      <label for="lem">E-mail</label><input id="lem" type="email" autocomplete="username" required>
+      <label for="lpw">Senha</label><input id="lpw" type="password" autocomplete="current-password" required>
+      <div class="err" id="le" role="alert"></div>
+      <button class="btn big" id="lb" type="submit">Entrar</button>
+    </form>
+  </div>
+</div>
+<div id="app"></div>
+<nav id="nav" hidden></nav>
+<div id="modal"></div>
+<div id="toast"></div>
+<script src="boot.js"></script>
+<script type="module" src="app-v2.js"></script>
+</body>
+</html>
